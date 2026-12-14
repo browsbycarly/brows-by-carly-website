@@ -41,13 +41,18 @@ img{display:block;max-width:100%}
 .result-controls { display:flex; justify-content:flex-end; gap:8px; margin-bottom:16px; }
 .result-controls button { width:44px; height:44px; border:1px solid currentColor; background:transparent; color:#15120F; border-radius:50%; font-size:21px; cursor:pointer; }
 @container (min-width:656px) { .result-controls.two-slides { display:none; } }
+@container (min-width:992px) { .result-controls.three-slides { display:none; } }
 #result-track { display:grid; grid-auto-flow:column; grid-auto-columns:min(64%,320px); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
 .result-slide { position:relative; min-width:0; align-self:start; padding:0; border:0; border-radius:20px; overflow:hidden; scroll-snap-align:start; background:#DCD4CC; cursor:zoom-in; }
 .result-slide img { width:100%; aspect-ratio:4/5; object-fit:cover; }
 .result-slide span { position:absolute; top:12px; left:12px; padding:6px 12px; border-radius:999px; background:#F3EDE5; color:#15120F; font:12px Jost,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
 #result-track.saline-results img { aspect-ratio:1.65; object-fit:contain; }
 img[src*="saline-result-2-"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
-img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
+.result-slide img[src$="hair-strokes-before-6860.jpg"] { transform:translate(24%,-6%) rotate(-148deg) scale(2); }
+.result-slide img[src$="hair-strokes-healed-5912.jpeg"] { transform:translate(6.5%,9.5%) rotate(14deg) scale(1.82); }
+img[src$="hair-strokes-before-6860.jpg"],
+img[src$="nano-brows-client-original-2026-11.jpg"],
+img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
 </style>
 </helmet>
 
@@ -167,7 +172,9 @@ const PHOTOS = [
   { src: B + 'client-fresh-brows-03.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
   { src: B + 'client-fresh-brows-04.jpg', alt: 'Healed powder brows', tag: 'Powder brows', stage: 'Healed' },
   { src: B + 'client-fresh-brows-06.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
+  { src: B + 'hair-strokes-before-6860.jpg', alt: 'Natural brows before hair strokes', tag: 'Hair strokes', stage: 'Before' },
   { src: B + 'nano-brows-client-original-2026-11.jpg', alt: 'Brow hair strokes by Carly', tag: 'Hair strokes', stage: 'After' },
+  { src: B + 'hair-strokes-healed-5912.jpeg', alt: 'Healed hair strokes', tag: 'Hair strokes', stage: 'Healed' },
   { src: B + 'saline-result-1-after.webp', alt: 'Both brows after saline lightening', tag: 'Saline removal', stage: 'After' },
   { src: B + 'saline-result-2-after.webp', alt: 'Brow close-up after saline removal', tag: 'Saline removal', stage: 'After' },
 ];
@@ -242,7 +249,7 @@ class Component extends DCLogic {
       })),
       photos, filter, resultRef: this.resultRef,
       multipleResults: photos.length > 1,
-      resultControlsClass: photos.length === 2 ? 'two-slides' : '',
+      resultControlsClass: ({ 2: 'two-slides', 3: 'three-slides' })[photos.length] || '',
       resultTrackClass: filter === 'Saline removal' ? 'saline-results' : '',
       previousResult: () => this.scrollPhotos(this.resultRef.current, -1),
       nextResult: () => this.scrollPhotos(this.resultRef.current, 1),
