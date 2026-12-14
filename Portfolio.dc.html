@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO: static so crawlers and link previews read it without running JavaScript -->
 <title>Portfolio: Brow Results | Brows by Carly</title>
-<meta name="description" content="Before and after photos of powder brows, hair strokes and saline removal by Carly Campbell. Studios in San Diego and Campbell, CA.">
+<meta name="description" content="Powder brow, hair stroke and saline removal results by Carly Campbell. Studios in San Diego and Campbell, CA.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.browsbycarly.com/portfolio">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://www.browsbycarly.com/portfolio">
 <meta property="og:title" content="Portfolio: Brow Results | Brows by Carly">
-<meta property="og:description" content="Before and after photos of powder brows, hair strokes and saline removal by Carly Campbell. Studios in San Diego and Campbell, CA.">
+<meta property="og:description" content="Powder brow, hair stroke and saline removal results by Carly Campbell. Studios in San Diego and Campbell, CA.">
 <meta property="og:image" content="https://www.browsbycarly.com/og-portfolio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -47,9 +47,6 @@ img{display:block;max-width:100%}
 .result-slide span { position:absolute; top:12px; left:12px; padding:6px 12px; border-radius:999px; background:#F3EDE5; color:#15120F; font:12px Jost,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
 #result-track.saline-results img { aspect-ratio:1.65; object-fit:contain; }
 img[src*="saline-result-2-"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
-/* Match the viewing angle and brow size of the Hair Strokes After portrait. */
-img[src$="hair-strokes-before-6860.jpg"].stage-portrait { transform:translate(24%,-6%) rotate(-148deg) scale(2); }
-img[src$="hair-strokes-before-6860.jpg"],
 img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
 </style>
 </helmet>
@@ -108,14 +105,16 @@ img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-st
 
 <section id="gallery" data-screen-label="Gallery" aria-label="Gallery" style="padding:0 clamp(20px,4vw,48px) clamp(72px,10vw,140px)">
   <div style="max-width:1280px;margin:0 auto">
-    <div class="result-controls {{ resultControlsClass }}">
-      <button type="button" onClick="{{ previousResult }}" aria-label="Previous result" aria-controls="result-track">←</button>
-      <button type="button" onClick="{{ nextResult }}" aria-label="Next result" aria-controls="result-track">→</button>
-    </div>
+    <sc-if value="{{ multipleResults }}">
+      <div class="result-controls {{ resultControlsClass }}">
+        <button type="button" onClick="{{ previousResult }}" aria-label="Previous result" aria-controls="result-track">←</button>
+        <button type="button" onClick="{{ nextResult }}" aria-label="Next result" aria-controls="result-track">→</button>
+      </div>
+    </sc-if>
     <div id="result-track" class="{{ resultTrackClass }}" ref="{{ resultRef }}" role="region" aria-roledescription="carousel" aria-label="{{ filter }} results" tabindex="0">
       <sc-for list="{{ photos }}" as="p">
         <button type="button" class="result-slide" onClick="{{ p.open }}" aria-label="{{ p.stage }}: {{ p.alt }}">
-          <img class="stage-portrait" loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}">
+          <img loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}">
           <span>{{ p.stage }}</span>
         </button>
       </sc-for>
@@ -148,9 +147,13 @@ img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-st
       <button onClick="{{ close }}" aria-label="Close" style="all:unset;cursor:pointer;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-size:18px">✕</button>
     </div>
     <div style="display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);min-height:0;padding:16px 0">
-      <button onClick="{{ prev }}" aria-label="Previous photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">←</button>
+      <sc-if value="{{ multipleResults }}">
+        <button onClick="{{ prev }}" aria-label="Previous photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">←</button>
+      </sc-if>
       {{ lbImg }}
-      <button onClick="{{ next }}" aria-label="Next photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">→</button>
+      <sc-if value="{{ multipleResults }}">
+        <button onClick="{{ next }}" aria-label="Next photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">→</button>
+      </sc-if>
     </div>
     <p style="margin:0;text-align:center;font-size:16px;color:#E7D9CB">{{ lb.alt }}</p>
   </div>
@@ -159,17 +162,13 @@ img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-st
 <script type="text/x-dc" data-dc-script>
 const B = 'photos/client-results-brows/';
 const PHOTOS = [
-  { src: B + 'powder-before-texture-3.webp', alt: 'Brows before powder shading', tag: 'Powder brows', stage: 'Before' },
   { src: B + 'powder-brows-client-2026-12.jpg', alt: 'Powder brows by Carly', tag: 'Powder brows', stage: 'After' },
   { src: B + 'client-ombre-brows-01.jpg', alt: 'Fresh ombré brows', tag: 'Powder brows', stage: 'After' },
   { src: B + 'client-fresh-brows-03.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
   { src: B + 'client-fresh-brows-04.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
   { src: B + 'client-fresh-brows-06.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
-  { src: B + 'hair-strokes-before-6860.jpg', alt: 'Natural brows before hair strokes', tag: 'Hair strokes', stage: 'Before' },
   { src: B + 'nano-brows-client-original-2026-11.jpg', alt: 'Brow hair strokes by Carly', tag: 'Hair strokes', stage: 'After' },
-  { src: B + 'saline-result-1-before.webp', alt: 'Both brows before saline lightening', tag: 'Saline removal', stage: 'Before' },
   { src: B + 'saline-result-1-after.webp', alt: 'Both brows after saline lightening', tag: 'Saline removal', stage: 'After' },
-  { src: B + 'saline-result-2-before.webp', alt: 'Brow close-up before saline removal', tag: 'Saline removal', stage: 'Before' },
   { src: B + 'saline-result-2-after.webp', alt: 'Brow close-up after saline removal', tag: 'Saline removal', stage: 'After' },
 ];
 const P = 'instagram/posts/';
@@ -242,6 +241,7 @@ class Component extends DCLogic {
         bg: filter === label ? '#15120F' : 'transparent', fg: filter === label ? '#F3EDE5' : '#15120F'
       })),
       photos, filter, resultRef: this.resultRef,
+      multipleResults: photos.length > 1,
       resultControlsClass: photos.length === 2 ? 'two-slides' : '',
       resultTrackClass: filter === 'Saline removal' ? 'saline-results' : '',
       previousResult: () => this.scrollPhotos(this.resultRef.current, -1),
