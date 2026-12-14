@@ -37,21 +37,17 @@ body{margin:0;background:#F3EDE5;color:#15120F;font-family:'Playfair Display',Ge
 a{color:#15120F;text-underline-offset:4px}
 a:hover{color:#6B5A4E}
 img{display:block;max-width:100%}
-@media (max-width:640px){.portfolio-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px !important}.portfolio-photo-grid figcaption{left:6px !important;top:6px !important;font-size:10px !important;padding:4px 8px !important}}
-/* Show the entire saline comparison at its original proportions. */
-.saline-comparison{width:min(100%,1096px);margin-inline:auto}
-.saline-comparison.saline-comparison{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start;gap:clamp(8px,2vw,16px)!important}
-.saline-comparison figure{display:block!important}
-.saline-comparison img{display:block;width:100%;height:auto;aspect-ratio:1402/1122!important;object-fit:contain!important;transform:none!important}
-/* Frame each half separately to keep both brows visible at full width. */
-.saline-comparison button:has(img[src$="saline-removal-brow-comparison.jpg"]){position:relative!important}
-.saline-comparison img[src$="saline-removal-brow-comparison.jpg"]{object-fit:cover!important;object-position:center top}
-.saline-comparison button:has(img[src$="saline-removal-brow-comparison.jpg"])::after{content:"";position:absolute;inset:50% 0 0;pointer-events:none;background:url("/photos/client-results-brows/saline-removal-brow-comparison.jpg") center 88% / 100% auto no-repeat}
-img[src$="saline-removal-brow-comparison.jpg"],
-.saline-comparison button:has(img[src$="saline-removal-brow-comparison.jpg"])::after{filter:url("/photos/hair-strokes-highlights.svg#soften")}
-.saline-comparison figcaption{position:static!important;width:fit-content;margin:8px auto 0}
+#gallery > div { container-type:inline-size; }
+.result-controls { display:flex; justify-content:flex-end; gap:8px; margin-bottom:16px; }
+.result-controls button { width:44px; height:44px; border:1px solid currentColor; background:transparent; color:#15120F; border-radius:50%; font-size:21px; cursor:pointer; }
+@container (min-width:656px) { .result-controls.two-slides { display:none; } }
+#result-track { display:grid; grid-auto-flow:column; grid-auto-columns:min(64%,320px); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
+.result-slide { position:relative; min-width:0; align-self:start; padding:0; border:0; border-radius:20px; overflow:hidden; scroll-snap-align:start; background:#DCD4CC; cursor:zoom-in; }
+.result-slide img { width:100%; aspect-ratio:4/5; object-fit:cover; }
+.result-slide span { position:absolute; top:12px; left:12px; padding:6px 12px; border-radius:999px; background:#F3EDE5; color:#15120F; font:12px Jost,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
+#result-track.saline-results img { aspect-ratio:1.65; object-fit:contain; }
+img[src*="saline-result-2-"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
 /* Match the viewing angle and brow size of the Hair Strokes After portrait. */
-.powder-stage-grid { width:80%; margin-inline:auto; }
 img[src$="hair-strokes-before-6860.jpg"].stage-portrait { transform:translate(24%,-6%) rotate(-148deg) scale(2); }
 img[src$="hair-strokes-healed-5912.jpeg"].stage-portrait { transform:translate(6.5%,9.5%) rotate(14deg) scale(1.82); }
 img[src$="hair-strokes-before-6860.jpg"],
@@ -122,20 +118,18 @@ img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-hig
 
 <section id="gallery" data-screen-label="Gallery" aria-label="Gallery" style="padding:0 clamp(20px,4vw,48px) clamp(72px,10vw,140px)">
   <div style="max-width:1280px;margin:0 auto">
-    <sc-if value="{{ staged }}">
-      <div class="{{ stageGridClass }}" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px);align-items:start">
-        <sc-for list="{{ stages }}" as="stage" hint-placeholder-count="2">
-          <section aria-label="{{ stage.label }}" style="min-width:0;display:grid;gap:12px">
-            <sc-for list="{{ stage.photos }}" as="p">
-              <button onClick="{{ p.open }}" aria-label="View larger: {{ p.alt }}" style="all:unset;cursor:zoom-in;display:block;position:relative;width:100%;border-radius:clamp(10px,2vw,20px);overflow:hidden;background:#DCD4CC">
-                <img class="stage-portrait" loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}" style="width:100%;aspect-ratio:4/5;object-fit:cover;display:block">
-                <span style="position:absolute;left:6%;top:5%;background:#F3EDE5;color:#15120F;border-radius:999px;padding:4px 8px;font-family:Jost,sans-serif;font-size:clamp(10px,1vw,12px);letter-spacing:.12em;text-transform:uppercase">{{ p.stage }}</span>
-              </button>
-            </sc-for>
-          </section>
-        </sc-for>
-      </div>
-    </sc-if>
+    <div class="result-controls {{ resultControlsClass }}">
+      <button type="button" onClick="{{ previousResult }}" aria-label="Previous result" aria-controls="result-track">←</button>
+      <button type="button" onClick="{{ nextResult }}" aria-label="Next result" aria-controls="result-track">→</button>
+    </div>
+    <div id="result-track" class="{{ resultTrackClass }}" ref="{{ resultRef }}" role="region" aria-roledescription="carousel" aria-label="{{ filter }} results" tabindex="0">
+      <sc-for list="{{ photos }}" as="p">
+        <button type="button" class="result-slide" onClick="{{ p.open }}" aria-label="{{ p.stage }}: {{ p.alt }}">
+          <img class="stage-portrait" loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}">
+          <span>{{ p.stage }}</span>
+        </button>
+      </sc-for>
+    </div>
     <sc-if value="{{ staged }}">
       <section id="healed-results" aria-labelledby="healed-title" aria-roledescription="carousel">
         <div class="healed-heading">
@@ -153,30 +147,6 @@ img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-hig
           </sc-for>
         </div>
       </section>
-    </sc-if>
-    <sc-if value="{{ masonry }}" hint-placeholder-val="{{ false }}">
-      <div class="{{ comparisonClass }}" style="columns:{{ cols }} 260px;column-gap:16px">
-        <sc-for list="{{ photos }}" as="p" hint-placeholder-count="9">
-          <figure style="margin:0 0 16px;break-inside:avoid;position:relative;display:inline-block;width:100%;vertical-align:top">
-            <button onClick="{{ p.open }}" aria-label="View larger: {{ p.alt }}" style="all:unset;cursor:zoom-in;display:block;width:100%;border-radius:20px;overflow:hidden;background:#DCD4CC">
-              <img loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}" style="width:100%;height:auto;transition:transform .8s cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)">
-            </button>
-            <figcaption style="position:absolute;left:12px;top:12px;background:#F3EDE5;border-radius:999px;padding:6px 12px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;pointer-events:none">{{ p.tag }}</figcaption>
-          </figure>
-        </sc-for>
-      </div>
-    </sc-if>
-    <sc-if value="{{ uniform }}" hint-placeholder-val="{{ true }}">
-      <div class="portfolio-photo-grid {{ comparisonClass }}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,{{ minW }}),1fr));gap:16px">
-        <sc-for list="{{ photos }}" as="p" hint-placeholder-count="9">
-          <figure style="margin:0;position:relative">
-            <button onClick="{{ p.open }}" aria-label="View larger: {{ p.alt }}" style="all:unset;cursor:zoom-in;display:block;width:100%;border-radius:20px;overflow:hidden;background:#DCD4CC">
-              <img loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}" style="width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)">
-            </button>
-            <figcaption style="position:absolute;left:12px;top:12px;background:#F3EDE5;border-radius:999px;padding:6px 12px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;pointer-events:none">{{ p.tag }}</figcaption>
-          </figure>
-        </sc-for>
-      </div>
     </sc-if>
   </div>
 </section>
@@ -214,7 +184,7 @@ img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-hig
   </div>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Masonry&quot;,&quot;Uniform&quot;],&quot;default&quot;:&quot;Uniform&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Airy&quot;,&quot;Medium&quot;,&quot;Dense&quot;],&quot;default&quot;:&quot;Medium&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script>
 const B = 'photos/client-results-brows/';
 const PHOTOS = [
   { src: B + 'powder-before-texture-3.webp', alt: 'Brows before powder shading', tag: 'Powder brows', stage: 'Before' },
@@ -225,8 +195,10 @@ const PHOTOS = [
   { src: B + 'client-fresh-brows-06.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
   { src: B + 'hair-strokes-before-6860.jpg', alt: 'Natural brows before hair strokes', tag: 'Hair strokes', stage: 'Before' },
   { src: B + 'nano-brows-client-original-2026-11.jpg', alt: 'Brow hair strokes by Carly', tag: 'Hair strokes', stage: 'After' },
-  { src: B + 'saline-lightening-brightened.webp', alt: 'Brow pigment before and after saline lightening', tag: 'Saline removal' },
-  { src: B + 'saline-removal-brow-comparison.jpg', alt: 'Close-up of brow pigment before and after saline removal', tag: 'Saline removal' },
+  { src: B + 'saline-result-1-before.webp', alt: 'Both brows before saline lightening', tag: 'Saline removal', stage: 'Before' },
+  { src: B + 'saline-result-1-after.webp', alt: 'Both brows after saline lightening', tag: 'Saline removal', stage: 'After' },
+  { src: B + 'saline-result-2-before.webp', alt: 'Brow close-up before saline removal', tag: 'Saline removal', stage: 'Before' },
+  { src: B + 'saline-result-2-after.webp', alt: 'Brow close-up after saline removal', tag: 'Saline removal', stage: 'After' },
 ];
 const HEALED = [
   { src: B + 'hair-strokes-healed-5912.jpeg', alt: 'Healed hair strokes', tag: 'Healed results' },
@@ -256,10 +228,10 @@ class Component extends DCLogic {
     if (e.key === 'ArrowRight') this.step(1);
     if (e.key === 'ArrowLeft') this.step(-1);
   };
+  resultRef = React.createRef();
   healedRef = React.createRef();
-  scrollHealed(direction) {
-    const track = this.healedRef.current;
-    if (!track) return;
+  scrollPhotos(track, direction) {
+    if (!track || track.children.length < 2) return;
     const end = track.scrollWidth - track.clientWidth;
     const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
     let target = track.scrollLeft + direction * step;
@@ -295,27 +267,27 @@ class Component extends DCLogic {
     const viewer = this.state.healed ? HEALED : list;
     const staged = filter === 'Powder brows' || filter === 'Hair strokes';
     const photos = list.map((p, i) => ({ ...p, open: () => this.setLb(i) }));
-    const stages = ['Before', 'After'].map(label => ({ label, photos: photos.filter(p => p.stage === label) })).filter(stage => stage.photos.length);
-    const density = this.props.density ?? 'Medium';
-    const masonry = (this.props.layout ?? 'Uniform') === 'Masonry';
     const stopAnd = fn => e => { e.stopPropagation(); fn(); };
     return {
       filters: FILTERS.map(label => ({
         label, on: filter === label ? 'true' : 'false',
         count: PHOTOS.filter(p => p.tag === label).length,
-        pick: () => this.setState({ filter: label }),
+        pick: () => this.setState({ filter: label }, () => {
+          this.resultRef.current.scrollLeft = 0;
+          if (this.healedRef.current) this.healedRef.current.scrollLeft = 0;
+        }),
         bg: filter === label ? '#15120F' : 'transparent', fg: filter === label ? '#F3EDE5' : '#15120F'
       })),
-      photos, staged, comparisonClass: filter === 'Saline removal' ? 'saline-comparison' : '',
-      stages, stageGridClass: filter === 'Powder brows' ? 'powder-stage-grid' : '',
-      masonry: !staged && masonry, uniform: !staged && !masonry,
+      photos, staged, filter, resultRef: this.resultRef,
+      resultControlsClass: photos.length === 2 ? 'two-slides' : '',
+      resultTrackClass: filter === 'Saline removal' ? 'saline-results' : '',
+      previousResult: () => this.scrollPhotos(this.resultRef.current, -1),
+      nextResult: () => this.scrollPhotos(this.resultRef.current, 1),
       healedPhotos: HEALED.map((p, i) => ({ ...p, open: () => this.setLb(i, true) })),
-      healedRef: this.healedRef, previousHealed: () => this.scrollHealed(-1), nextHealed: () => this.scrollHealed(1),
+      healedRef: this.healedRef, previousHealed: () => this.scrollPhotos(this.healedRef.current, -1), nextHealed: () => this.scrollPhotos(this.healedRef.current, 1),
       reels: REELS, reelRef: this.reelRef,
       reelPrev: () => this.scrollReels(-1), reelNext: () => this.scrollReels(1),
       reelPause: () => { this.reelPaused = true; }, reelResume: () => { this.reelPaused = false; },
-      cols: { Airy: 2, Medium: 3, Dense: 4 }[density] || 3,
-      minW: { Airy: '420px', Medium: '300px', Dense: '220px' }[density] || '300px',
       lbOpen: lb >= 0 && lb < viewer.length, lb: viewer[lb] || {}, lbPos: (lb + 1) + ' / ' + viewer.length,
       close: stopAnd(() => this.setLb(-1)), prev: stopAnd(() => this.step(-1)), next: stopAnd(() => this.step(1)),
       lbImg: viewer[lb] ? React.createElement('img', { key: viewer[lb].src, src: viewer[lb].src, alt: viewer[lb].alt, onClick: e => e.stopPropagation(), style: { maxWidth: 'min(100%,960px)', maxHeight: '100%', minWidth: 0, objectFit: 'contain', borderRadius: 16 } }) : null
