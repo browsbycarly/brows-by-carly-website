@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO: static so crawlers and link previews read it without running JavaScript -->
 <title>Portfolio: Brow Results | Brows by Carly</title>
-<meta name="description" content="Healed and fresh powder brow results and brow mapping by Carly Campbell. Studios in San Diego and Campbell, CA.">
+<meta name="description" content="Before and after photos of powder brows, hair strokes and saline removal by Carly Campbell. Studios in San Diego and Campbell, CA.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.browsbycarly.com/portfolio">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://www.browsbycarly.com/portfolio">
 <meta property="og:title" content="Portfolio: Brow Results | Brows by Carly">
-<meta property="og:description" content="Healed and fresh powder brow results and brow mapping by Carly Campbell. Studios in San Diego and Campbell, CA.">
+<meta property="og:description" content="Before and after photos of powder brows, hair strokes and saline removal by Carly Campbell. Studios in San Diego and Campbell, CA.">
 <meta property="og:image" content="https://www.browsbycarly.com/og-portfolio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -49,18 +49,8 @@ img{display:block;max-width:100%}
 img[src*="saline-result-2-"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
 /* Match the viewing angle and brow size of the Hair Strokes After portrait. */
 img[src$="hair-strokes-before-6860.jpg"].stage-portrait { transform:translate(24%,-6%) rotate(-148deg) scale(2); }
-img[src$="hair-strokes-healed-5912.jpeg"].stage-portrait { transform:translate(6.5%,9.5%) rotate(14deg) scale(1.82); }
 img[src$="hair-strokes-before-6860.jpg"],
-img[src$="nano-brows-client-original-2026-11.jpg"],
-img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
-#healed-results { max-width:760px; margin:clamp(48px,7vw,88px) auto 0; }
-.healed-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
-.healed-heading h2 { margin:0; font-size:clamp(28px,3vw,44px); font-weight:400; }
-.healed-heading div { display:flex; gap:8px; }
-.healed-heading button { width:44px; height:44px; border:1px solid currentColor; border-radius:50%; background:transparent; color:inherit; cursor:pointer; font-size:18px; }
-#healed-track { display:grid; grid-auto-flow:column; grid-auto-columns:min(78%,320px); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 0 10px; }
-#healed-track button { display:block; padding:0; border:0; border-radius:16px; overflow:hidden; cursor:zoom-in; scroll-snap-align:start; background:#DCD4CC; }
-#healed-track img { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; }
+img[src$="nano-brows-client-original-2026-11.jpg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
 </style>
 </helmet>
 
@@ -130,24 +120,6 @@ img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-hig
         </button>
       </sc-for>
     </div>
-    <sc-if value="{{ staged }}">
-      <section id="healed-results" aria-labelledby="healed-title" aria-roledescription="carousel">
-        <div class="healed-heading">
-          <h2 id="healed-title">Healed results</h2>
-          <div>
-            <button type="button" onClick="{{ previousHealed }}" aria-label="Previous healed result" aria-controls="healed-track">←</button>
-            <button type="button" onClick="{{ nextHealed }}" aria-label="Next healed result" aria-controls="healed-track">→</button>
-          </div>
-        </div>
-        <div id="healed-track" ref="{{ healedRef }}">
-          <sc-for list="{{ healedPhotos }}" as="p">
-            <button type="button" onClick="{{ p.open }}" aria-label="View larger: {{ p.alt }}">
-              <img class="stage-portrait" src="{{ p.src }}" alt="{{ p.alt }}" loading="lazy" decoding="async">
-            </button>
-          </sc-for>
-        </div>
-      </section>
-    </sc-if>
   </div>
 </section>
 
@@ -200,11 +172,6 @@ const PHOTOS = [
   { src: B + 'saline-result-2-before.webp', alt: 'Brow close-up before saline removal', tag: 'Saline removal', stage: 'Before' },
   { src: B + 'saline-result-2-after.webp', alt: 'Brow close-up after saline removal', tag: 'Saline removal', stage: 'After' },
 ];
-const HEALED = [
-  { src: B + 'hair-strokes-healed-5912.jpeg', alt: 'Healed hair strokes', tag: 'Healed results' },
-  { src: B + 'client-natural-healed-07.jpg', alt: 'Natural healed brows', tag: 'Healed results' },
-  { src: B + 'healed-brow-closeup-02.jpg', alt: 'Close-up of a healed brow', tag: 'Healed results' },
-];
 const P = 'instagram/posts/';
 const REELS = [
   ['Ddt5JS0lWH8', '2026-09-25', 'Sep 25', 'Just a little collection of brows I’ve loved creating lately'],
@@ -229,7 +196,6 @@ class Component extends DCLogic {
     if (e.key === 'ArrowLeft') this.step(-1);
   };
   resultRef = React.createRef();
-  healedRef = React.createRef();
   scrollPhotos(track, direction) {
     if (!track || track.children.length < 2) return;
     const end = track.scrollWidth - track.clientWidth;
@@ -259,13 +225,11 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { window.removeEventListener('keydown', this.onKey); clearInterval(this.reelTimer); document.body.style.overflow = ''; }
   list() { const f = this.state.filter; return PHOTOS.filter(p => p.tag === f); }
-  setLb(i, healed = false) { document.body.style.overflow = i >= 0 ? 'hidden' : ''; this.setState({ lb: i, healed }); }
-  step(d) { const n = this.state.healed ? HEALED.length : this.list().length; this.setState(s => ({ lb: (s.lb + d + n) % n })); }
+  setLb(i) { document.body.style.overflow = i >= 0 ? 'hidden' : ''; this.setState({ lb: i }); }
+  step(d) { const n = this.list().length; this.setState(s => ({ lb: (s.lb + d + n) % n })); }
   renderVals() {
     const { filter, lb } = this.state;
     const list = this.list();
-    const viewer = this.state.healed ? HEALED : list;
-    const staged = filter === 'Powder brows' || filter === 'Hair strokes';
     const photos = list.map((p, i) => ({ ...p, open: () => this.setLb(i) }));
     const stopAnd = fn => e => { e.stopPropagation(); fn(); };
     return {
@@ -274,23 +238,20 @@ class Component extends DCLogic {
         count: PHOTOS.filter(p => p.tag === label).length,
         pick: () => this.setState({ filter: label }, () => {
           this.resultRef.current.scrollLeft = 0;
-          if (this.healedRef.current) this.healedRef.current.scrollLeft = 0;
         }),
         bg: filter === label ? '#15120F' : 'transparent', fg: filter === label ? '#F3EDE5' : '#15120F'
       })),
-      photos, staged, filter, resultRef: this.resultRef,
+      photos, filter, resultRef: this.resultRef,
       resultControlsClass: photos.length === 2 ? 'two-slides' : '',
       resultTrackClass: filter === 'Saline removal' ? 'saline-results' : '',
       previousResult: () => this.scrollPhotos(this.resultRef.current, -1),
       nextResult: () => this.scrollPhotos(this.resultRef.current, 1),
-      healedPhotos: HEALED.map((p, i) => ({ ...p, open: () => this.setLb(i, true) })),
-      healedRef: this.healedRef, previousHealed: () => this.scrollPhotos(this.healedRef.current, -1), nextHealed: () => this.scrollPhotos(this.healedRef.current, 1),
       reels: REELS, reelRef: this.reelRef,
       reelPrev: () => this.scrollReels(-1), reelNext: () => this.scrollReels(1),
       reelPause: () => { this.reelPaused = true; }, reelResume: () => { this.reelPaused = false; },
-      lbOpen: lb >= 0 && lb < viewer.length, lb: viewer[lb] || {}, lbPos: (lb + 1) + ' / ' + viewer.length,
+      lbOpen: lb >= 0 && lb < list.length, lb: list[lb] || {}, lbPos: (lb + 1) + ' / ' + list.length,
       close: stopAnd(() => this.setLb(-1)), prev: stopAnd(() => this.step(-1)), next: stopAnd(() => this.step(1)),
-      lbImg: viewer[lb] ? React.createElement('img', { key: viewer[lb].src, src: viewer[lb].src, alt: viewer[lb].alt, onClick: e => e.stopPropagation(), style: { maxWidth: 'min(100%,960px)', maxHeight: '100%', minWidth: 0, objectFit: 'contain', borderRadius: 16 } }) : null
+      lbImg: list[lb] ? React.createElement('img', { key: list[lb].src, src: list[lb].src, alt: list[lb].alt, onClick: e => e.stopPropagation(), style: { maxWidth: 'min(100%,960px)', maxHeight: '100%', minWidth: 0, objectFit: 'contain', borderRadius: 16 } }) : null
     };
   }
 }
