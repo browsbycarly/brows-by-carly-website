@@ -1,0 +1,132 @@
+<x-dc>
+<helmet>
+<style>
+.result-gallery { container-type:inline-size; }
+.result-controls { display:flex; justify-content:flex-end; gap:8px; margin-bottom:16px; }
+.result-controls button { width:44px; height:44px; border:1px solid currentColor; background:transparent; color:#15120F; border-radius:50%; font-size:21px; cursor:pointer; }
+@container (min-width:656px) { .result-controls.two-slides { display:none; } }
+@container (min-width:992px) { .result-controls.three-slides { display:none; } }
+#result-track { display:grid; grid-auto-flow:column; grid-auto-columns:min(64%,320px); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
+.result-slide { position:relative; min-width:0; align-self:start; padding:0; border:0; border-radius:20px; overflow:hidden; scroll-snap-align:start; background:#DCD4CC; cursor:zoom-in; }
+.result-slide img { width:100%; aspect-ratio:4/5; object-fit:cover; }
+.result-slide span { position:absolute; top:12px; left:12px; padding:6px 12px; border-radius:999px; background:#F3EDE5; color:#15120F; font:12px Jost,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
+#result-track.saline-results img { height:auto; aspect-ratio:auto; }
+[data-sc-name="Client Results"] img[src*="saline-result-2-"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
+.result-slide img[src$="hair-strokes-before-6860.jpg"] { transform:translate(24%,-6%) rotate(-148deg) scale(2); }
+.result-slide img[src$="hair-strokes-healed-5912.jpeg"] { transform:translate(6.5%,9.5%) rotate(14deg) scale(1.82); }
+[data-sc-name="Client Results"] img[src$="hair-strokes-before-6860.jpg"],
+[data-sc-name="Client Results"] img[src$="nano-brows-client-original-2026-11.jpg"],
+[data-sc-name="Client Results"] img[src$="hair-strokes-healed-5912.jpeg"] { filter:url("/photos/hair-strokes-highlights.svg#soften"); }
+</style>
+</helmet>
+<div role="tablist" aria-label="Filter results by service" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #15120F">
+  <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+    <button role="tab" aria-selected="{{ f.on }}" onClick="{{ f.pick }}" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 18px;min-height:20px;border:1px solid #15120F;border-radius:999px;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}<span style="font-size:11px;opacity:.6">{{ f.count }}</span></button>
+  </sc-for>
+</div>
+<div class="result-gallery" style="margin-top:clamp(32px,4vw,48px)">
+  <sc-if value="{{ multipleResults }}">
+    <div class="result-controls {{ resultControlsClass }}">
+      <button type="button" onClick="{{ previousResult }}" aria-label="Previous result" aria-controls="result-track">←</button>
+      <button type="button" onClick="{{ nextResult }}" aria-label="Next result" aria-controls="result-track">→</button>
+    </div>
+  </sc-if>
+  <div id="result-track" class="{{ resultTrackClass }}" ref="{{ resultRef }}" role="region" aria-roledescription="carousel" aria-label="{{ filter }} results" tabindex="0">
+    <sc-for list="{{ photos }}" as="p">
+      <button type="button" class="result-slide" onClick="{{ p.open }}" aria-label="{{ p.stage }}: {{ p.alt }}">
+        <img loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}">
+        <span>{{ p.stage }}</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ lbOpen }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-label="Photo viewer" onClick="{{ close }}" style="position:fixed;inset:0;z-index:100;background:rgba(21,18,15,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(12px,2vw,24px);color:#F3EDE5">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase">
+      <span>{{ lb.tag }} · {{ lbPos }}</span>
+      <button onClick="{{ close }}" aria-label="Close" style="all:unset;cursor:pointer;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-size:18px">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);min-height:0;padding:16px 0">
+      <sc-if value="{{ multipleResults }}">
+        <button onClick="{{ prev }}" aria-label="Previous photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">←</button>
+      </sc-if>
+      {{ lbImg }}
+      <sc-if value="{{ multipleResults }}">
+        <button onClick="{{ next }}" aria-label="Next photo" style="all:unset;cursor:pointer;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #F3EDE5;border-radius:50%;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#F3EDE5;color:#15120F">→</button>
+      </sc-if>
+    </div>
+    <p style="margin:0;text-align:center;font-size:16px;color:#E7D9CB">{{ lb.alt }}</p>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const B = 'photos/client-results-brows/';
+const PHOTOS = [
+  { src: B + 'powder-brows-client-2026-12.jpg', alt: 'Powder brows by Carly', tag: 'Powder brows', stage: 'After' },
+  { src: B + 'client-ombre-brows-01.jpg', alt: 'Healed ombré brows', tag: 'Powder brows', stage: 'Healed' },
+  { src: B + 'client-fresh-brows-03.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
+  { src: B + 'client-fresh-brows-04.jpg', alt: 'Healed powder brows', tag: 'Powder brows', stage: 'Healed' },
+  { src: B + 'client-fresh-brows-06.jpg', alt: 'Fresh powder brows', tag: 'Powder brows', stage: 'After' },
+  { src: B + 'hair-strokes-before-6860.jpg', alt: 'Natural brows before hair strokes', tag: 'Hair strokes', stage: 'Before' },
+  { src: B + 'nano-brows-client-original-2026-11.jpg', alt: 'Brow hair strokes by Carly', tag: 'Hair strokes', stage: 'After' },
+  { src: B + 'hair-strokes-healed-5912.jpeg', alt: 'Healed hair strokes', tag: 'Hair strokes', stage: 'Healed' },
+  { src: B + 'saline-result-1-before.webp', alt: 'Both brows before saline lightening', tag: 'Saline removal', stage: 'Before' },
+  { src: B + 'saline-result-1-after.webp', alt: 'Both brows after saline lightening', tag: 'Saline removal', stage: 'After' },
+  { src: B + 'saline-result-2-before.webp', alt: 'Brow close-up before saline removal', tag: 'Saline removal', stage: 'Before' },
+  { src: B + 'saline-result-2-after.webp', alt: 'Brow close-up after saline removal', tag: 'Saline removal', stage: 'After' },
+];
+const FILTERS = [...new Set(PHOTOS.map(photo => photo.tag))];
+class Component extends DCLogic {
+  state = { filter: FILTERS[0], lb: -1 };
+  onKey = e => {
+    if (this.state.lb < 0) return;
+    if (e.key === 'Escape') this.setLb(-1);
+    if (e.key === 'ArrowRight') this.step(1);
+    if (e.key === 'ArrowLeft') this.step(-1);
+  };
+  resultRef = React.createRef();
+  scrollPhotos(track, direction) {
+    if (!track || track.children.length < 2) return;
+    const end = track.scrollWidth - track.clientWidth;
+    const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    let target = track.scrollLeft + direction * step;
+    if (direction > 0 && track.scrollLeft >= end - 2) target = 0;
+    if (direction < 0 && track.scrollLeft <= 2) target = end;
+    track.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  componentDidMount() { window.addEventListener('keydown', this.onKey); }
+  componentWillUnmount() {
+    window.removeEventListener('keydown', this.onKey);
+    if (this.state.lb >= 0) document.body.style.overflow = '';
+  }
+  list() { const f = this.state.filter; return PHOTOS.filter(p => p.tag === f); }
+  setLb(i) { document.body.style.overflow = i >= 0 ? 'hidden' : ''; this.setState({ lb: i }); }
+  step(d) { const n = this.list().length; this.setState(s => ({ lb: (s.lb + d + n) % n })); }
+  renderVals() {
+    const { filter, lb } = this.state;
+    const list = this.list();
+    const photos = list.map((p, i) => ({ ...p, open: () => this.setLb(i) }));
+    const stopAnd = fn => e => { e.stopPropagation(); fn(); };
+    return {
+      filters: FILTERS.map(label => ({
+        label, on: filter === label ? 'true' : 'false',
+        count: PHOTOS.filter(p => p.tag === label).length,
+        pick: () => this.setState({ filter: label }, () => {
+          this.resultRef.current.scrollLeft = 0;
+        }),
+        bg: filter === label ? '#15120F' : 'transparent', fg: filter === label ? '#F3EDE5' : '#15120F'
+      })),
+      photos, filter, resultRef: this.resultRef,
+      multipleResults: photos.length > 1,
+      resultControlsClass: ({ 2: 'two-slides', 3: 'three-slides' })[photos.length] || '',
+      resultTrackClass: filter === 'Saline removal' ? 'saline-results' : '',
+      previousResult: () => this.scrollPhotos(this.resultRef.current, -1),
+      nextResult: () => this.scrollPhotos(this.resultRef.current, 1),
+      lbOpen: lb >= 0 && lb < list.length, lb: list[lb] || {}, lbPos: (lb + 1) + ' / ' + list.length,
+      close: stopAnd(() => this.setLb(-1)), prev: stopAnd(() => this.step(-1)), next: stopAnd(() => this.step(1)),
+      lbImg: list[lb] ? React.createElement('img', { key: list[lb].src, src: list[lb].src, alt: list[lb].alt, onClick: e => e.stopPropagation(), style: { maxWidth: 'min(100%,960px)', maxHeight: '100%', minWidth: 0, objectFit: 'contain', borderRadius: 16 } }) : null
+    };
+  }
+}
+</script>

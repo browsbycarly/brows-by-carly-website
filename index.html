@@ -206,29 +206,15 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section id="results" data-screen-label="Results" style="scroll-margin-top:140px;padding:clamp(72px,10vw,120px) 0">
-  <div style="max-width:1280px;margin:0 auto clamp(32px,4vw,48px);padding:0 clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px">
+<section id="results" data-screen-label="Results" style="scroll-margin-top:140px;padding:clamp(72px,10vw,120px) clamp(20px,4vw,48px)">
+  <div style="max-width:1280px;margin:0 auto">
     <div style="display:grid;gap:10px">
       <h2 data-reveal="0" style="margin:0;font-weight:400;font-size:clamp(30px,3.6vw,48px);line-height:1.1;text-transform:uppercase">Client <em style="text-transform:none">results</em></h2>
       <p style="margin:0;font-size:17px;line-height:1.6">Fresh brows look darker and sharper. They soften 30–50% as they heal. More on <a href="https://www.instagram.com/browsbycarlyc">@browsbycarlyc</a></p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
-          <button onClick="{{ f.pick }}" style="all:unset;cursor:pointer;padding:10px 18px;border:1px solid #15120F;border-radius:999px;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button>
-        </sc-for>
-      </div>
     </div>
-    <div data-mhide style="display:flex;gap:10px">
-      <button onClick="{{ stripPrev }}" aria-label="Previous" style="all:unset;cursor:pointer;width:48px;height:48px;border:1px solid #15120F;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#15120F;color:#F3EDE5">←</button>
-      <button onClick="{{ stripNext }}" aria-label="Next" style="all:unset;cursor:pointer;width:48px;height:48px;border:1px solid #15120F;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Jost',sans-serif;font-size:18px" style-hover="background:#15120F;color:#F3EDE5">→</button>
+    <div style="margin-top:28px">
+      <dc-import name="Client Results" hint-size="100%,440px"></dc-import>
     </div>
-  </div>
-  <div ref="{{ stripRef }}" data-mstack="grid" style="display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 clamp(20px,4vw,48px) 8px;scrollbar-width:none">
-    <sc-for list="{{ photos }}" as="p" hint-placeholder-count="6">
-      <figure style="margin:0;flex:0 0 clamp(220px,24vw,320px);scroll-snap-align:start;position:relative">
-        <img loading="lazy" decoding="async" src="{{ p.src }}" alt="{{ p.alt }}" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;background:#DCD4CC">
-        <figcaption style="position:absolute;left:12px;top:12px;background:#F3EDE5;border-radius:999px;padding:6px 12px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase">{{ p.tag }}</figcaption>
-      </figure>
-    </sc-for>
   </div>
 </section>
 
@@ -584,22 +570,9 @@ img{display:block;max-width:100%}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;headlineFont&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Script&quot;,&quot;Serif&quot;],&quot;default&quot;:&quot;Script&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
-const PHOTOS = [
-  { src: 'photos/client-results-brows/client-natural-healed-07.jpg', alt: 'Healed natural brows', tag: 'Healed' },
-  { src: 'photos/client-results-brows/brow-mapping-before-after-2021.jpg', alt: 'Brows before and after', tag: 'Before / After' },
-  { src: 'photos/client-results-brows/client-healed-touch-up-pink-top.jpg', alt: 'Healed brows at a touch-up', tag: 'Healed' },
-  { src: 'photos/client-results-brows/client-fresh-brows-05.jpg', alt: 'Fresh brows', tag: 'Fresh' },
-  { src: 'photos/client-results-brows/client-touch-up-mapping.jpg', alt: 'Brow mapping at a touch-up', tag: 'Mapping' },
-  { src: 'photos/client-results-brows/client-fresh-brows-03.jpg', alt: 'Fresh brows', tag: 'Fresh' },
-  { src: 'photos/client-results-brows/healed-brow-closeup-02.jpg', alt: 'Healed brow close-up', tag: 'Healed' },
-  { src: 'photos/client-results-brows/client-fresh-brows-06.jpg', alt: 'Fresh brows', tag: 'Fresh' },
-  { src: 'photos/client-results-brows/client-in-chair-mapping.jpg', alt: 'Brow mapping in the chair', tag: 'Mapping' }
-];
-const FILTERS = ['All', 'Healed', 'Fresh', 'Before / After'];
 class Component extends DCLogic {
-  state = { open: 1, img: 1, faq: 6, filter: 'All', narrow: false, scrolled: false, menuOpen: false, feedPosts: [], feedLoading: true, feedError: false };
+  state = { open: 1, img: 1, faq: 6, narrow: false, scrolled: false, menuOpen: false, feedPosts: [], feedLoading: true, feedError: false };
   setMenu(o) { document.body.style.overflow = o ? 'hidden' : ''; this.setState({ menuOpen: o }); }
-  stripRef = React.createRef();
   feedRef = React.createRef();
   feedPaused = false;
   scrollFeed(d) {
@@ -677,10 +650,8 @@ class Component extends DCLogic {
     if (this.vio) this.vio.disconnect();
   }
   toggle(i) { this.setState(s => s.open === i ? { open: -1 } : { open: i, img: i }); }
-  scrollStrip(d) { const el = this.stripRef.current; if (el) el.scrollBy({ left: d * el.clientWidth * 0.75, behavior: 'smooth' }); }
-  pick(f) { this.setState({ filter: f }); const el = this.stripRef.current; if (el) el.scrollLeft = 0; }
   renderVals() {
-    const { open, img, faq, filter, narrow, scrolled } = this.state;
+    const { open, img, faq, narrow, scrolled } = this.state;
     const script = (this.props.headlineFont ?? 'Script') === 'Script';
     const v = {
       serifHeadline: !script, scriptHeadline: script,
@@ -689,10 +660,7 @@ class Component extends DCLogic {
       menuOpen: this.state.menuOpen, openMenu: () => this.setMenu(true), closeMenu: () => this.setMenu(false),
       feedPosts: this.state.feedPosts, feedLoading: this.state.feedLoading, feedError: this.state.feedError,
       feedRef: this.feedRef, feedPrev: () => this.scrollFeed(-1), feedNext: () => this.scrollFeed(1),
-      feedPause: () => { this.feedPaused = true; }, feedResume: () => { this.feedPaused = false; },
-      stripRef: this.stripRef, stripPrev: () => this.scrollStrip(-1), stripNext: () => this.scrollStrip(1),
-      filters: FILTERS.map(label => ({ label, pick: () => this.pick(label), bg: filter === label ? '#15120F' : 'transparent', fg: filter === label ? '#F3EDE5' : '#15120F' })),
-      photos: filter === 'All' ? PHOTOS : PHOTOS.filter(p => p.tag === filter)
+      feedPause: () => { this.feedPaused = true; }, feedResume: () => { this.feedPaused = false; }
     };
     [0, 1, 2].forEach(i => { v['open' + i] = open === i; v['sign' + i] = open === i ? '−' : '+'; v['toggle' + i] = () => this.toggle(i); v['op' + i] = img === i ? 1 : 0; });
     [0, 1, 2, 3, 4, 5, 6].forEach(i => { v['fopen' + i] = faq === i; v['fsign' + i] = faq === i ? '−' : '+'; v['fq' + i] = () => this.setState(s => ({ faq: s.faq === i ? -1 : i })); });
